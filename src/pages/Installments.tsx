@@ -3,6 +3,7 @@ import { api } from "../lib/api";
 import type { Account, Installment } from "../types";
 import { Button, Card, Field, Input, Modal, Select, Spinner } from "../components/ui";
 import { useI18n } from "../i18n/I18nContext";
+import { useFeedback } from "../context/FeedbackContext";
 import { money, formatDate, todayISO } from "../lib/format";
 
 const emptyForm = {
@@ -16,6 +17,7 @@ const emptyForm = {
 
 export default function Installments() {
   const { t } = useI18n();
+  const { confirm, toast } = useFeedback();
   const [items, setItems] = useState<Installment[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +43,7 @@ export default function Installments() {
   }, [load]);
 
   const openAdd = () => {
-    if (accounts.length === 0) return alert(t("acc.needCurrency"));
+    if (accounts.length === 0) return toast(t("acc.needAccount"), "info");
     setEditing(null);
     setForm({ ...emptyForm, account_id: String(accounts[0].id) });
     setOpen(true);
@@ -83,12 +85,14 @@ export default function Installments() {
     try {
       await api.post(`/installments/${i.id}/pay`);
       await load();
+    } catch {
+      toast(t("common.error"), "error");
     } finally {
       setPaying(null);
     }
   };
   const remove = async (i: Installment) => {
-    if (!confirm(t("ins.confirmDelete", { name: i.name }))) return;
+    if (!(await confirm({ message: t("ins.confirmDelete", { name: i.name }), danger: true, confirmLabel: t("common.delete") }))) return;
     await api.delete(`/installments/${i.id}`);
     await load();
   };

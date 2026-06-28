@@ -3,6 +3,7 @@ import { api } from "../lib/api";
 import type { Category } from "../types";
 import { Button, Card, Field, Input, Modal, Spinner } from "../components/ui";
 import { useI18n } from "../i18n/I18nContext";
+import { useFeedback } from "../context/FeedbackContext";
 
 const PALETTE = [
   "#6366f1", "#8b5cf6", "#ec4899", "#ef4444", "#f59e0b",
@@ -13,6 +14,7 @@ const emptyForm = { name: "", color: PALETTE[0] };
 
 export default function Categories() {
   const { t } = useI18n();
+  const { confirm } = useFeedback();
   const [items, setItems] = useState<Category[] | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
@@ -54,7 +56,7 @@ export default function Categories() {
   };
 
   const remove = async (c: Category) => {
-    if (!confirm(t("cat.confirmDelete", { name: c.name }))) return;
+    if (!(await confirm({ message: t("cat.confirmDelete", { name: c.name }), danger: true, confirmLabel: t("common.delete") }))) return;
     await api.delete(`/categories/${c.id}`);
     load();
   };

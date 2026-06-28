@@ -4,6 +4,7 @@ import type { Currency } from "../types";
 import { Button, Card, Field, Input, Modal } from "../components/ui";
 import { useI18n } from "../i18n/I18nContext";
 import { useCurrencies } from "../context/CurrencyContext";
+import { useFeedback } from "../context/FeedbackContext";
 import { AxiosError } from "axios";
 
 const emptyForm = { code: "", name: "", symbol: "" };
@@ -11,6 +12,7 @@ const emptyForm = { code: "", name: "", symbol: "" };
 export default function Currencies() {
   const { t } = useI18n();
   const { currencies, reload } = useCurrencies();
+  const { confirm, toast } = useFeedback();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Currency | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -49,12 +51,12 @@ export default function Currencies() {
   };
 
   const remove = async (c: Currency) => {
-    if (!confirm(t("cur.confirmDelete", { code: c.code }))) return;
+    if (!(await confirm({ message: t("cur.confirmDelete", { code: c.code }), danger: true, confirmLabel: t("common.delete") }))) return;
     try {
       await api.delete(`/currencies/${c.id}`);
       await reload();
     } catch {
-      alert(t("cur.inUse"));
+      toast(t("cur.inUse"), "error");
     }
   };
 

@@ -88,6 +88,22 @@ export interface Income {
   date: string;
 }
 
+export interface WishlistItem {
+  id: number;
+  currency_id: number;
+  currency?: Currency;
+  name: string;
+  image_url: string | null;
+  price: string;
+  monthly_saving: string;
+  saved_amount: string;
+  remaining: number;
+  percent: number;
+  months_needed: number | null;
+  target_date: string | null;
+  is_reached: boolean;
+}
+
 export interface Installment {
   id: number;
   account_id: number;

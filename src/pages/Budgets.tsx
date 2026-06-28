@@ -5,10 +5,12 @@ import { Button, Card, Field, Input, Modal, Select, Spinner } from "../component
 import { money } from "../lib/format";
 import { useI18n } from "../i18n/I18nContext";
 import { useCurrencies } from "../context/CurrencyContext";
+import { useFeedback } from "../context/FeedbackContext";
 
 export default function Budgets() {
   const { t } = useI18n();
   const { baseSymbol } = useCurrencies();
+  const { confirm } = useFeedback();
   const [budgets, setBudgets] = useState<Budget[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
@@ -62,7 +64,7 @@ export default function Budgets() {
   };
 
   const remove = async (b: Budget) => {
-    if (!confirm(t("bud.confirmDelete"))) return;
+    if (!(await confirm({ message: t("bud.confirmDelete"), danger: true, confirmLabel: t("common.delete") }))) return;
     await api.delete(`/budgets/${b.id}`);
     load();
   };

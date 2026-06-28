@@ -4,6 +4,7 @@ import type { Account, GoldSafe, NetWorth } from "../types";
 import { Button, Card, Field, Input, Modal, Select, Spinner } from "../components/ui";
 import { useI18n } from "../i18n/I18nContext";
 import { useCurrencies } from "../context/CurrencyContext";
+import { useFeedback } from "../context/FeedbackContext";
 import { money, grams as fmtGrams } from "../lib/format";
 
 const emptyAccount = { name: "", bank_name: "", currency_id: "", balance: "" };
@@ -12,6 +13,7 @@ const emptySafe = { name: "", currency_id: "", grams: "", price_per_gram: "", ka
 export default function Accounts() {
   const { t } = useI18n();
   const { currencies } = useCurrencies();
+  const { confirm, toast } = useFeedback();
 
   const [net, setNet] = useState<NetWorth | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -48,7 +50,7 @@ export default function Accounts() {
 
   // --- Bank accounts ---
   const openAddAcct = () => {
-    if (currencies.length === 0) return alert(t("acc.needCurrency"));
+    if (currencies.length === 0) return toast(t("acc.needCurrency"), "info");
     setEditAcct(null);
     setAcctForm({ ...emptyAccount, currency_id: defaultCurrencyId() });
     setAcctOpen(true);
@@ -82,14 +84,14 @@ export default function Accounts() {
     }
   };
   const removeAcct = async (a: Account) => {
-    if (!confirm(t("acc.confirmDeleteBank", { name: a.name }))) return;
+    if (!(await confirm({ message: t("acc.confirmDeleteBank", { name: a.name }), danger: true, confirmLabel: t("common.delete") }))) return;
     await api.delete(`/accounts/${a.id}`);
     await load();
   };
 
   // --- Gold safes ---
   const openAddSafe = () => {
-    if (currencies.length === 0) return alert(t("acc.needCurrency"));
+    if (currencies.length === 0) return toast(t("acc.needCurrency"), "info");
     setEditSafe(null);
     setSafeForm({ ...emptySafe, currency_id: defaultCurrencyId() });
     setSafeOpen(true);
@@ -125,7 +127,7 @@ export default function Accounts() {
     }
   };
   const removeSafe = async (s: GoldSafe) => {
-    if (!confirm(t("acc.confirmDeleteSafe", { name: s.name }))) return;
+    if (!(await confirm({ message: t("acc.confirmDeleteSafe", { name: s.name }), danger: true, confirmLabel: t("common.delete") }))) return;
     await api.delete(`/gold-safes/${s.id}`);
     await load();
   };

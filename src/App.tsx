@@ -12,6 +12,7 @@ import Accounts from "./pages/Accounts";
 import Currencies from "./pages/Currencies";
 import Income from "./pages/Income";
 import Installments from "./pages/Installments";
+import Wishlist from "./pages/Wishlist";
 import type { ReactNode } from "react";
 
 function Protected({ children }: { children: ReactNode }) {
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/income" element={<Income />} />
         <Route path="/installments" element={<Installments />} />
+        <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/accounts" element={<Accounts />} />
         <Route path="/categories" element={<Categories />} />
         <Route path="/budgets" element={<Budgets />} />

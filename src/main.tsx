@@ -6,15 +6,18 @@ import App from "./App.tsx";
 import { AuthProvider } from "./context/AuthContext.tsx";
 import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { I18nProvider } from "./i18n/I18nContext.tsx";
+import { FeedbackProvider } from "./context/FeedbackContext.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
         <I18nProvider>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
+          <FeedbackProvider>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </FeedbackProvider>
         </I18nProvider>
       </ThemeProvider>
     </BrowserRouter>

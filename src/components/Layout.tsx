@@ -10,6 +10,7 @@ const nav = [
   { to: "/expenses", key: "nav.expenses", icon: "≣" },
   { to: "/income", key: "nav.income", icon: "⊕" },
   { to: "/installments", key: "nav.installments", icon: "◷" },
+  { to: "/wishlist", key: "nav.wishlist", icon: "♡" },
   { to: "/accounts", key: "nav.accounts", icon: "▤" },
   { to: "/categories", key: "nav.categories", icon: "◈" },
   { to: "/budgets", key: "nav.budgets", icon: "◉" },

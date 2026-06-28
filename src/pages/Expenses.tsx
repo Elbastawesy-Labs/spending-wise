@@ -5,6 +5,7 @@ import { Button, Card, Field, Input, Modal, Select, Spinner } from "../component
 import { money, formatDate, todayISO } from "../lib/format";
 import { useI18n } from "../i18n/I18nContext";
 import { useCurrencies } from "../context/CurrencyContext";
+import { useFeedback } from "../context/FeedbackContext";
 
 const emptyForm = {
   amount: "",
@@ -18,6 +19,7 @@ const emptyForm = {
 export default function Expenses() {
   const { t } = useI18n();
   const { baseSymbol } = useCurrencies();
+  const { confirm } = useFeedback();
   const [page, setPage] = useState<Paginated<Expense> | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -96,7 +98,7 @@ export default function Expenses() {
   };
 
   const remove = async (e: Expense) => {
-    if (!confirm(t("exp.confirmDelete", { name: e.description }))) return;
+    if (!(await confirm({ message: t("exp.confirmDelete", { name: e.description }), danger: true, confirmLabel: t("common.delete") }))) return;
     await api.delete(`/expenses/${e.id}`);
     load();
   };

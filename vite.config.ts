@@ -8,4 +8,10 @@ export default defineConfig({
   server: {
     port: 5174,
   },
+  build: {
+    // Build straight into the Laravel app's public/ so one deploy serves both.
+    // emptyOutDir:false keeps Laravel's index.php/.htaccess/etc. intact.
+    outDir: '../api/public',
+    emptyOutDir: false,
+  },
 })

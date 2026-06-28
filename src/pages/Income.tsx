@@ -4,6 +4,7 @@ import type { Account, Income as IncomeT, Paginated, Salary } from "../types";
 import { Button, Card, Field, Input, Modal, Select, Spinner } from "../components/ui";
 import { useI18n } from "../i18n/I18nContext";
 import { useCurrencies } from "../context/CurrencyContext";
+import { useFeedback } from "../context/FeedbackContext";
 import { money, formatDate, todayISO } from "../lib/format";
 
 const emptySalary = { name: "", account_id: "", amount: "", day_of_month: "25", start_date: todayISO(), active: true };
@@ -12,6 +13,7 @@ const emptyIncome = { account_id: "", amount: "", description: "", date: todayIS
 export default function Income() {
   const { t } = useI18n();
   const { baseSymbol } = useCurrencies();
+  const { confirm, toast } = useFeedback();
 
   const [salaries, setSalaries] = useState<Salary[]>([]);
   const [incomes, setIncomes] = useState<IncomeT[]>([]);
@@ -47,7 +49,7 @@ export default function Income() {
 
   // --- Salaries ---
   const openAddSal = () => {
-    if (accounts.length === 0) return alert(t("acc.needCurrency"));
+    if (accounts.length === 0) return toast(t("acc.needAccount"), "info");
     setEditSal(null);
     setSalForm({ ...emptySalary, account_id: String(accounts[0].id) });
     setSalOpen(true);
@@ -85,14 +87,14 @@ export default function Income() {
     }
   };
   const removeSal = async (s: Salary) => {
-    if (!confirm(t("inc.confirmDeleteSalary", { name: s.name }))) return;
+    if (!(await confirm({ message: t("inc.confirmDeleteSalary", { name: s.name }), danger: true, confirmLabel: t("common.delete") }))) return;
     await api.delete(`/salaries/${s.id}`);
     await load();
   };
 
   // --- Manual income ---
   const openAddIncome = () => {
-    if (accounts.length === 0) return alert(t("acc.needCurrency"));
+    if (accounts.length === 0) return toast(t("acc.needAccount"), "info");
     setIncForm({ ...emptyIncome, account_id: String(accounts[0].id) });
     setIncOpen(true);
   };
@@ -113,7 +115,7 @@ export default function Income() {
     }
   };
   const removeIncome = async (i: IncomeT) => {
-    if (!confirm(t("inc.confirmDeleteIncome"))) return;
+    if (!(await confirm({ message: t("inc.confirmDeleteIncome"), danger: true, confirmLabel: t("common.delete") }))) return;
     await api.delete(`/incomes/${i.id}`);
     await load();
   };
